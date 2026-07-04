@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extract Auto Save From Kongregate</title>
+    <style>
+        body {
+            background-color: #000000c2;
+            color: #fff;
+            font-size: 1.3em;
+        }
+    
+        a {
+            color: aqua;
+        }
+
+        li {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div style="max-width: fit-content; margin-inline: auto;">
+        <p>The autosave from kong is stored in your browser, in IndexedDB. Here are the general steps to extract it and save to a file.</p>
+        <ol style="max-width: 900px;">
+            <li>Go to <a href="https://www.kongregate.com/en" target="_blank">Kongregate</a></li>
+            <li>Open web dev tools - typically done by pressing F12.</li>
+            <li>
+                In the inspector or html elements tab, you need to insert an iframe into the body somewhere.
+                <p><pre>&lt;iframe src="https://game287709.konggames.com/"&gt;&lt;/iframe&gt;</pre></p>
+            </li>
+            <li>Go to the console tab and switch its context to that iframe. This will probably be different per browser. Look for something that says TOP or something about targeting an iframe.</li>
+            <li>
+                Paste this code into the console and press enter.
+                <pre style="padding-left:30px;"><code>const req = indexedDB.open('/idbfs');
+req.onsuccess = () => {
+    const db = req.result;
+    const store = db.transaction('FILE_DATA', 'readonly').objectStore('FILE_DATA');
+    const cursorReq = store.openCursor();
+    cursorReq.onsuccess = e => {
+        const cursor = e.target.result;
+        if (!cursor) return;
+        if (cursor.key.endsWith('/NGUSave.txt')) {
+            const contents = cursor.value.contents;
+            const bytes = new Uint8Array(Object.values(contents));
+            const blob = new Blob([bytes]);
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'NGUSave.txt';
+            a.click();
+        } else {
+            cursor.continue();
+        }
+    };
+};
+                </code></pre>
+            </li>
+            <li>Save the file and load it into either the <a href="index.html" target="_blank">copy from kong</a> or the steam version.</li>
+        </ol>
+    </div>
+</body>
+</html>
