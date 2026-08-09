@@ -6,24 +6,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>jshepler's github io page</title>
     <style>
-        body {
-            background-color: #000000c2;
-            color: #fff;
-            font-size: 1.3em;
+        :root {
+            --bg: #12233a;
+            --bg-deep: #0d1a2c;
+            --panel: #16304f;
+            --panel-line: rgba(234, 242, 251, 0.14);
+            --grid-line: rgba(234, 242, 251, 0.07);
+            --ink: #eaf2fb;
+            --ink-dim: #9db3c9;
+            --sign: #ff8a65;
+            --exponent: #ffd166;
+            --mantissa: #6ee7ff;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
         }
 
-        a {
-            color: aqua;
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+                var(--bg);
+            color: var(--ink);
+            font-family: var(--font-display);
+            min-height: 100vh;
+            padding: 48px 20px 80px;
+        }
+
+        a, a:visited {
+            color: var(--mantissa)
+        }
+        
+        li {
+            padding-bottom: 8px;
         }
     </style>
 </head>
 
 <body>
-    <p style="font-size: .7em;">(old page moved to <a href="nguidle/">https://jshepler.github.io/nguidle</a>)</p>
     <div style="max-width: fit-content; margin-inline: auto;">
         <h2>My stuff</h2>
         <ul>
-            <li><a href="nguidle">NGU Idle Stuff</a> - various mods, tools, and even a web player (copied from Kongregate) for the game <a target="_blank" href="https://store.steampowered.com/app/1147690/NGU_IDLE/">NGU Idle</a></li>
+            <li><a href="nguidle">NGU Idle stuff</a> - various mods, tools, and even a web player (copied from Kongregate) for the game <a target="_blank" href="https://store.steampowered.com/app/1147690/NGU_IDLE/">NGU Idle</a></li>
             <li><a href="floatExpander.html">Float Expander</a> - shows exact value stored as a float or double</li>
         </ul>
     </div>
