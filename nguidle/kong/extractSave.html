@@ -29,6 +29,12 @@
             <li>
                 In the inspector or html elements tab, you need to insert an iframe into the body somewhere.
                 <p><pre>&lt;iframe src="https://game287709.konggames.com/"&gt;&lt;/iframe&gt;</pre></p>
+                <p>
+                    Alternatively, you can execute this code in the console:
+                    <pre style="padding-left:30px;"><code>const iframe = document.createElement("iframe");
+iframe.src = "https://game287709.konggames.com/";
+document.body.appendChild(iframe);</code></pre>
+                </p>
             </li>
             <li>Go to the console tab and switch its context to that iframe. This will probably be different per browser. Look for something that says TOP or something about targeting an iframe.</li>
             <li>
