@@ -435,7 +435,7 @@
         <div class="panel">
             <p class="panel-title">Readout</p>
             <div class="readrow"><span class="k">raw hex value</span><span class="v" id="hexOut">—</span></div>
-            <div class="readrow"><span class="k">rounded display value</span><span class="v" id="roundedOut">—</span>
+            <div class="readrow"><span class="k">rounded display value (.net framework 4.x)</span><span class="v" id="roundedOut">—</span>
             </div>
             <div class="readrow"><span class="k">unbiased exponent</span><span class="v" id="expOut">—</span></div>
         </div>
@@ -579,8 +579,20 @@
             function displayValue(bitsBig, isDouble) {
                 const buf = new ArrayBuffer(isDouble ? 8 : 4);
                 const view = new DataView(buf);
-                if (isDouble) { view.setBigUint64(0, bitsBig); return view.getFloat64(0); }
-                view.setUint32(0, Number(bitsBig & 0xFFFFFFFFn)); return view.getFloat32(0);
+                if (isDouble) {
+                    view.setBigUint64(0, bitsBig);
+                    return view.getFloat64(0);
+                }
+                view.setUint32(0, Number(bitsBig & 0xFFFFFFFFn));
+                return view.getFloat32(0);
+            }
+
+            function roundToSigDigits(value, sigDigits) {
+                return new Intl.NumberFormat('en-US', {
+                    maximumSignificantDigits: sigDigits,
+                    useGrouping: false,      // no thousands separators
+                    notation: 'standard'     // force fixed-point, never scientific
+                }).format(value);
             }
 
             function renderBitGrid(decoded) {
@@ -659,7 +671,7 @@
                 hexOut.textContent = '0x' + bitsBig.toString(16).padStart(hexWidth, '0');
 
                 const dv = displayValue(bitsBig, state.isDouble);
-                roundedOut.textContent = Number.isNaN(dv) ? 'NaN' : dv.toString();
+                roundedOut.textContent = Number.isNaN(dv) ? 'NaN' : roundToSigDigits(dv, state.isDouble ? 15 : 7);
 
                 expOut.textContent = decoded.special ? '—' : decoded.unbiasedExponent;
 
