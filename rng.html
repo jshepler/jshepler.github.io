@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        :root {
+            --bg: #12233a;
+            --bg-deep: #0d1a2c;
+            --panel: #16304f;
+            --panel-line: rgba(234, 242, 251, 0.14);
+            --grid-line: rgba(234, 242, 251, 0.07);
+            --ink: #eaf2fb;
+            --ink-dim: #9db3c9;
+            --sign: #ff8a65;
+            --exponent: #ffd166;
+            --mantissa: #6ee7ff;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background:
+                linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+                var(--bg);
+            color: var(--ink);
+            font-family: var(--font-display);
+            min-height: 100vh;
+            padding: 48px 20px 80px;
+        }
+
+        #outer {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            column-gap: 20px;
+        }
+
+        #outer > div {
+            background: var(--bg-deep);
+            color: var(--ink);
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: right;
+        }
+
+        #outer > div > div:nth-child(n+2):nth-child(-n+8) {
+            background: var(--mantissa);
+            color: #000;
+        }
+
+        #outer > div > div {
+            padding: 5px;
+        }
+
+        .lowest {
+            background-color: green;
+        }
+    </style>
+</head>
+<body>
+    <h3>rolling dice (d6) until some condition is met, 20 times</h3>
+    <div id="outer">
+        <div id="roll1">
+            <div style="grid-column: 1 / -1; text-align: center;">roll until get a 1</div>
+            <div>rolls</div>
+            <div>1</div>
+            <div>2</div>
+            <div>3</div>
+            <div>4</div>
+            <div>5</div>
+            <div>6</div>
+        </div>
+        <div id="noZeros">
+            <div style="grid-column: 1 / -1; text-align: center;">roll until no zeroes</div>
+            <div>rolls</div>
+            <div>1</div>
+            <div>2</div>
+            <div>3</div>
+            <div>4</div>
+            <div>5</div>
+            <div>6</div>
+        </div>
+        <div id="one100">
+            <div style="grid-column: 1 / -1; text-align: center;">roll until first 100</div>
+            <div>rolls</div>
+            <div>1</div>
+            <div>2</div>
+            <div>3</div>
+            <div>4</div>
+            <div>5</div>
+            <div>6</div>
+        </div>
+        <div id="drops">
+            <div style="grid-column: 1 / -1; text-align: center;">roll until first 100, 10% DC</div>
+            <div>rolls</div>
+            <div>1</div>
+            <div>2</div>
+            <div>3</div>
+            <div>4</div>
+            <div>5</div>
+            <div>6</div>
+        </div>
+    </div>
+    <script>
+        function untilNoZeroes() {
+            const rolls = [0, 0, 0, 0, 0, 0];
+            while(rolls.some(i => i == 0))
+                rolls[Math.floor(Math.random() * 6)]++;
+
+            const sum = rolls.reduce((sum, n) => sum + n, 0);
+            return [sum, rolls];
+        }
+
+        function untilOne100() {
+            const rolls = [0, 0, 0, 0, 0, 0];
+            while (!rolls.some(i => i == 100))
+                rolls[Math.floor(Math.random() * 6)]++;
+
+            const sum = rolls.reduce((sum, n) => sum + n, 0);
+            return [sum, rolls];
+        }
+
+        function untilRoll1() {
+            const rolls = [0, 0, 0, 0, 0, 0];
+            while (rolls[0] < 1)
+                rolls[Math.floor(Math.random() * 6)]++;
+
+            const sum = rolls.reduce((sum, n) => sum + n, 0);
+            return [sum, rolls];
+        }
+
+        function dropsUntilOne100() {
+            const rolls = [0, 0, 0, 0, 0, 0];
+            while (!rolls.some(i => i == 100)) {
+                for (let x = 0; x < 6; x++) {
+                    if (Math.random() < 0.1)
+                        rolls[x]++;
+                }
+            }
+
+            const sum = rolls.reduce((sum, n) => sum + n, 0);
+            return [sum, rolls];
+        }
+
+        /**
+         * @param {HTMLDivElement} parent
+         */
+        function appendResult(parent, result, highlightLowest)
+        {
+            let div = document.createElement("div");
+            div.innerText = result[0];
+            parent.append(div);
+
+            let lowest = Math.min(...result[1]);
+
+            for (let x = 0; x < 6; x++) {
+                div = document.createElement("div");
+                if (highlightLowest && result[1][x] == lowest)
+                    div.className = "lowest";
+                div.append(result[1][x]);
+                parent.append(div);
+            }
+        }
+
+        const noZeros = document.getElementById("noZeros");
+        const one100 = document.getElementById("one100");
+        const roll1 = document.getElementById("roll1");
+        const drops = document.getElementById("drops");
+
+        for (let x = 0; x < 20; x++) {
+            let result = untilNoZeroes();
+            appendResult(noZeros, result);
+
+            result = untilOne100()
+            appendResult(one100, result);
+
+            result = untilRoll1();
+            appendResult(roll1, result);
+
+            result = dropsUntilOne100();
+            appendResult(drops, result, true);
+        }
+
+    </script>
+</body>
+</html>
